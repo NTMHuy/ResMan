@@ -1,0 +1,37 @@
+name: AI recommendation validation
+
+on:
+  push:
+    branches:
+      - main
+      - member/minhhuy
+      - member/quocthang
+      - fix/10-10-submission
+    paths:
+      - "ai/recomendation/**"
+      - ".github/workflows/ai-validation.yml"
+  pull_request:
+    paths:
+      - "ai/recomendation/**"
+      - ".github/workflows/ai-validation.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai/recomendation
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run recommendation tests
+        run: python -m pytest tests -q
