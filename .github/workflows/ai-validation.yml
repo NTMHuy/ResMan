@@ -34,7 +34,20 @@ jobs:
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
       - name: Verify feature matrix lock
-        run: sha256sum data/processed/resman_menu_feature_matrix_v7.csv
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          matrix = Path("data/processed/resman_menu_feature_matrix_v7.csv")
+          lock = Path("data/processed/resman_menu_feature_matrix_v7.lock.json")
+          expected = json.loads(lock.read_text(encoding="utf-8"))["sha256"]
+          actual = hashlib.sha256(matrix.read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"matrix lock mismatch: expected {expected}, got {actual}")
+          print(f"matrix lock verified: {actual}")
+          PY
 
       - name: Run recommendation tests
         run: python -m pytest tests -q
