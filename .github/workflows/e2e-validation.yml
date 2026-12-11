@@ -1,0 +1,127 @@
+name: E2E core flow validation
+
+on:
+  push:
+    branches:
+      - fix/10-10-submission
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "prisma/**"
+      - "tests/e2e/**"
+      - "playwright.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/e2e-validation.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "prisma/**"
+      - "tests/e2e/**"
+      - "playwright.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/e2e-validation.yml"
+
+jobs:
+  core-flow:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: resman_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d resman_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/resman_ci?schema=public
+      PORT: 3000
+      FRONTEND_ORIGIN: http://127.0.0.1:3000
+      JWT_SECRET: placeholder-overridden-in-step
+      INITIAL_ADMIN_USERNAME: manager
+      INITIAL_ADMIN_FULL_NAME: E2E Manager
+      INITIAL_ADMIN_EMPLOYEE_CODE: E2E-MANAGER
+      E2E_TABLE_CODE: E2E-TABLE-${{ github.run_id }}
+      E2E_FIXTURE_FILE: /tmp/resman-e2e-fixture.json
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install
+
+      - name: Configure ephemeral E2E environment
+        run: |
+          export E2E_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+          echo "::add-mask::$E2E_PASSWORD"
+          export JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          echo "::add-mask::$JWT_SECRET"
+          {
+            echo "E2E_PASSWORD=$E2E_PASSWORD"
+            echo "INITIAL_ADMIN_PASSWORD=$E2E_PASSWORD"
+            echo "JWT_SECRET=$JWT_SECRET"
+          } >> "$GITHUB_ENV"
+          cat > backend/.env <<EOF
+          DATABASE_URL="$DATABASE_URL"
+          PORT="$PORT"
+          FRONTEND_ORIGIN="$FRONTEND_ORIGIN"
+          JWT_SECRET="$JWT_SECRET"
+          INITIAL_ADMIN_USERNAME="$INITIAL_ADMIN_USERNAME"
+          INITIAL_ADMIN_PASSWORD="$E2E_PASSWORD"
+          INITIAL_ADMIN_FULL_NAME="$INITIAL_ADMIN_FULL_NAME"
+          INITIAL_ADMIN_EMPLOYEE_CODE="$INITIAL_ADMIN_EMPLOYEE_CODE"
+          CLOUDINARY_CLOUD_NAME="ci-e2e"
+          CLOUDINARY_API_KEY="ci-e2e"
+          CLOUDINARY_API_SECRET="ci-e2e"
+          EOF
+
+      - name: Validate and migrate database
+        working-directory: backend
+        run: |
+          npm run prisma:validate
+          npm run prisma:generate
+          npm run prisma:migrate:deploy
+          npm run db:seed
+          npm run db:e2e-seed
+
+      - name: Install Playwright dependencies
+        run: npm ci && npx playwright install --with-deps chromium
+
+      - name: Start backend
+        working-directory: backend
+        run: |
+          nohup npm run start:prod > /tmp/resman-backend.log 2>&1 &
+          echo $! > /tmp/resman-backend.pid
+          sleep 5
+          cat /tmp/resman-backend.log
+          code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/api/v1/auth/login || true)
+          test "$code" != "000"
+
+      - name: Run core E2E flow
+        env:
+          RESMAN_API_BASE_URL: http://127.0.0.1:3000/api/v1
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+        run: npx playwright test tests/e2e/web/core-restaurant-flow.spec.ts
+
+      - name: Upload backend log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resman-e2e-backend-log
+          path: /tmp/resman-backend.log

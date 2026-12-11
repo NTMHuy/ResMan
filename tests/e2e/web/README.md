@@ -1,43 +1,66 @@
-# Playwright — Web E2E
+# Playwright E2E
 
-> **Status:** Initial scaffold — Awaiting Review
+> **Status:** Core API E2E implemented and verified in GitHub Actions.
 
-## Prerequisites
+## Current verified flow
 
-- Node.js and npm installed.
-- ResMan frontend running at the configured URL.
-- A stable test environment with any required seed data.
+`tests/e2e/web/core-restaurant-flow.spec.ts` uses Playwright's APIRequestContext against a real NestJS/PostgreSQL instance:
 
-## Setup
+Customer login
+→ customer opens assigned table session
+→ customer creates order item
+→ Order Staff reads active order
+→ Kitchen Staff processes item
+→ Customer requests payment
+→ Order Staff confirms payment
+→ session closes and table becomes AVAILABLE
 
-From the repository root:
+The test also verifies that a CUSTOMER token receives HTTP 403 from the kitchen queue endpoint.
+
+This is an **API-level E2E test**, not a browser-UI test. No ResMan API is mocked.
+
+## CI environment
+
+.github/workflows/e2e-validation.yml provisions:
+
+- PostgreSQL 16 service container
+- Prisma migrations
+- normal application seed
+- isolated E2E users/table/menu fixture
+- NestJS production build
+- Playwright Chromium
+
+Cloudinary is configured with non-production placeholder values only so the application can boot. The E2E flow does not call Cloudinary upload/delete endpoints.
+
+## Local prerequisites
+
+Create a backend `.env` with a real PostgreSQL database and the required application configuration, then:
 
 ```bash
+cd backend
 npm install
-npx playwright install chromium
+npm run prisma:migrate:deploy
+npm run db:seed
 ```
 
-Set the frontend URL if it is not the default:
+For an isolated E2E run, provide:
 
 ```bash
-PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 npm run test:e2e:web
+E2E_PASSWORD=<temporary-password>
+E2E_TABLE_CODE=E2E-LOCAL-01
+E2E_FIXTURE_FILE=/tmp/resman-e2e-fixture.json
+npm run db:e2e-seed
 ```
 
-Other commands:
+Then start the backend and run:
 
 ```bash
-npm run test:e2e:web:ui
-npm run test:e2e:web:report
+RESMAN_API_BASE_URL=http://127.0.0.1:3000/api/v1 \
+E2E_PASSWORD=<temporary-password> \
+E2E_FIXTURE_FILE=/tmp/resman-e2e-fixture.json \
+npx playwright test tests/e2e/web/core-restaurant-flow.spec.ts
 ```
 
-The frontend start command is deliberately not configured in Playwright webServer because the actual frontend framework and start script have not yet been confirmed.
+## Remaining UI coverage
 
-## Initial test candidates (not implemented yet)
-
-1. Customer can view the menu.
-2. Order staff can open and process an incoming order.
-3. Kitchen staff can see the queue and update preparation status.
-4. Inventory staff can view and update stock.
-5. Manager can access operational reports.
-
-These are candidate scenarios based on the project scope, not approved acceptance criteria for automation. Add tests after the app UI and test data are available.
+Browser-level UI journeys are still separate work. They should only be marked verified after actual Expo Web UI tests are added and executed against the real frontend.

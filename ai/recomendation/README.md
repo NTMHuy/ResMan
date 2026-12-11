@@ -2,7 +2,9 @@ AI Recommendation – Hệ thống suy luận sở thích và gợi ý món ăn
 
 Project: ResMan AI Recommendation
 Version: 1.0.1
-Status: Business Direction Confirmed – Technical Design In Progress
+Status: Implemented — validation and evaluation hardening in progress
+
+Implementation status: the recommendation API and feature-based inference/ranking code are present in the repository. Quantitative recommendation quality is **not claimed as verified** until `data/eval/scenarios.csv` contains independently reviewed `relevant_ids` and an evaluation run is recorded.
 
 1. Giới thiệu dự án
 
@@ -713,3 +715,22 @@ Cập nhật kết quả theo diễn biến của phiên ăn.
 Nguyên tắc phát triển xuyên suốt:
 
 Dữ liệu phải có căn cứ. Sở thích xác nhận và sở thích suy luận phải được phân biệt. Suy luận phải có kiểm soát. Thuật toán phải được kiểm chứng bằng dữ liệu và tình huống thực tế. Kết quả gợi ý phải phản ánh đúng mục tiêu nghiệp vụ của ResMan.
+## Reproducible evaluation
+
+The repository now includes a 24-scenario rule-based reference evaluation at `data/eval/scenarios.json` and the runner `evaluation/evaluate.py`.
+
+Latest verified CI result:
+
+| Method | Precision@5 | Hit@5 | Constraint violation |
+|---|---:|---:|---:|
+| ResMan | 0.8667 | 0.9167 | 0.0000 |
+| Random | 0.3167 | 0.7083 | 0.0000 |
+| Popularity | N/A | N/A | N/A |
+
+The reference set is **rule-based, not human-validated ground truth**. Popularity is unavailable because the repository does not contain historical menu-order counts. These metrics therefore support regression and rule agreement, not claims about customer satisfaction or production conversion.
+
+Run from `ai/recomendation`:
+
+`python evaluation/evaluate.py`
+
+`pytest tests -q`

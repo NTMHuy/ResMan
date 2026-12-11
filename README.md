@@ -42,10 +42,10 @@ Các tính năng MVP gồm **F-001 đến F-014**:
 ### Post-MVP
 - **F-015:** Dashboard giám sát thời gian thực
 
-### Future
+### Implemented AI Feature
 - **F-016:** Gợi ý món ăn cá nhân hóa bằng AI
 
-> F-016 hiện là định hướng tương lai và chưa thuộc phạm vi MVP.
+> F-016 hiện đã có implementation trong `ai/recomendation/`, được tích hợp qua FastAPI → NestJS → frontend. Đây là AI feature bổ sung cho MVP, không thay thế các luồng vận hành cốt lõi.
 
 ### Ngoài phạm vi
 - Đa nhà hàng / đa chi nhánh
@@ -76,7 +76,35 @@ flowchart TD
 AI được sử dụng trong quá trình xây dựng để hỗ trợ phân tích yêu cầu, actor, user flow, use case, mô hình hệ thống, phân rã tính năng, lập kế hoạch, PRD, phát triển và kiểm thử.
 
 ### AI trong sản phẩm
-**F-016 — Gợi ý món ăn cá nhân hóa** là tính năng AI được định hướng trong tương lai, có thể sử dụng lịch sử đặt món để tạo gợi ý phù hợp. Tính năng này chưa được xác nhận triển khai.
+**F-016 — Gợi ý món ăn cá nhân hóa** đã được triển khai.
+
+Pipeline hiện tại:
+
+```text
+Customer session / survey
+        ↓
+FastAPI Recommendation Service
+        ↓
+Menu feature matrix (237 món)
+        ↓
+Preference inference
+        ↓
+Feature-based scoring & ranking
+        ↓
+NestJS integration
+        ↓
+Frontend recommendation UI
+```
+
+Implementation chính:
+- `ai/recomendation/src/recommenders/preferences.py` — suy luận sở thích theo dining session.
+- `ai/recomendation/src/recommenders/scoring.py` — chấm điểm và xếp hạng.
+- `ai/recomendation/src/api/main.py` — FastAPI inference API.
+- `frontend/src/features/customer-order/components/MealSuggestionCard.tsx` — UI hiển thị gợi ý.
+
+AI hiện tại là **feature-based recommendation + preference inference**, không phải LLM/deep-learning model. Repository có một số model artifacts content-based/TF-IDF, nhưng chúng không phải inference path chính đã xác nhận trong API hiện tại.
+
+Giới hạn hiện tại: chưa có A/B test production và chưa có ground-truth user relevance dataset đủ mạnh để kết luận chất lượng recommendation ngoài các test/ràng buộc đã triển khai.
 
 ## 📚 Tài liệu dự án
 
@@ -118,7 +146,7 @@ Hiện tại dự án ưu tiên hoàn thiện **phân tích yêu cầu → user 
 
 ## 📊 Trạng thái dự án
 
-**Giai đoạn hiện tại: Hoàn thiện phân tích và đặc tả yêu cầu**
+**Giai đoạn hiện tại: MVP implementation + AI integration + validation hardening**
 
 ```text
 Project Vision
@@ -140,7 +168,7 @@ PRD
 UI / Implementation
 ```
 
-Khi xây dựng UI, **PRD là nguồn yêu cầu sản phẩm**. Các yêu cầu cụ thể về giao diện sẽ được cung cấp bổ sung theo từng màn hình hoặc chức năng, thay vì đưa chi tiết UI vào PRD.
+Khi xây dựng UI, **PRD là nguồn yêu cầu sản phẩm**. Implementation hiện tại đã vượt giai đoạn đặc tả thuần túy và bao gồm backend, frontend, database và AI recommendation; các trạng thái tính năng phải được đối chiếu với code và test thay vì chỉ dựa vào roadmap.
 
 ## 📄 Quy tắc nghiệp vụ chính
 

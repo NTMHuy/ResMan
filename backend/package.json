@@ -9,7 +9,7 @@
         "start": "nest start",
         "start:dev": "nest start --watch",
         "start:debug": "nest start --debug --watch",
-        "start:prod": "node dist/main.js",
+        "start:prod": "node dist/src/main.js",
         "db:seed": "npm run build && node --env-file=.env dist/src/seed.js",
         "prisma:format": "prisma format --config ./prisma.config.ts",
         "prisma:validate": "prisma validate --config ./prisma.config.ts",
@@ -17,7 +17,8 @@
         "prisma:migrate:create": "prisma migrate dev --create-only --name init_resman --config ./prisma.config.ts",
         "prisma:migrate": "prisma migrate dev --config ./prisma.config.ts",
         "prisma:migrate:deploy": "prisma migrate deploy --config ./prisma.config.ts",
-        "db:sync-order-staff-permissions": "npm run build && node --env-file=.env dist/src/sync-order-staff-permissions.js"
+        "db:sync-order-staff-permissions": "npm run build && node --env-file=.env dist/src/sync-order-staff-permissions.js",
+        "db:e2e-seed": "npm run build && node --env-file=.env dist/src/e2e-seed.js"
     },
     "dependencies": {
         "@nestjs/common": "^11.0.0",
