@@ -31,7 +31,7 @@ test.describe("ResMan core restaurant API flow", () => {
   test("customer order -> kitchen -> payment -> session closure", async ({ playwright }) => {
     const fixture = JSON.parse(await readFile(fixtureFile, "utf-8")) as Fixture;
     const request = await playwright.request.newContext({
-      baseURL: apiBase,
+      baseURL: apiBase.endsWith("/") ? apiBase : `${apiBase}/`,
       extraHTTPHeaders: { "Content-Type": "application/json" },
     });
 
