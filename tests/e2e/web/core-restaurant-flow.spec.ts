@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 type Fixture = {
@@ -17,7 +17,7 @@ if (!password || !fixtureFile) {
   throw new Error("E2E_PASSWORD and E2E_FIXTURE_FILE are required");
 }
 
-async function login(request: Parameters<typeof test>[0]["request"], username: string) {
+async function login(request: APIRequestContext, username: string) {
   const response = await request.post("/auth/login", {
     data: { username, password },
   });
