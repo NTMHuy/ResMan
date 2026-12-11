@@ -86,6 +86,9 @@ jobs:
           INITIAL_ADMIN_PASSWORD="$E2E_PASSWORD"
           INITIAL_ADMIN_FULL_NAME="$INITIAL_ADMIN_FULL_NAME"
           INITIAL_ADMIN_EMPLOYEE_CODE="$INITIAL_ADMIN_EMPLOYEE_CODE"
+          CLOUDINARY_CLOUD_NAME="ci-e2e"
+          CLOUDINARY_API_KEY="ci-e2e"
+          CLOUDINARY_API_SECRET="ci-e2e"
           EOF
 
       - name: Validate and migrate database
