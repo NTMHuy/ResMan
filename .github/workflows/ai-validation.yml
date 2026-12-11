@@ -51,3 +51,6 @@ jobs:
 
       - name: Run recommendation tests
         run: python -m pytest tests -q
+
+      - name: Run reproducible evaluation
+        run: python evaluation/evaluate.py
