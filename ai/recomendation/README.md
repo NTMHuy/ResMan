@@ -4,6 +4,8 @@ Project: ResMan AI Recommendation
 Version: 1.0.1
 Status: Implemented — validation and evaluation hardening in progress
 
+Implementation status: the recommendation API and feature-based inference/ranking code are present in the repository. Quantitative recommendation quality is **not claimed as verified** until `data/eval/scenarios.csv` contains independently reviewed `relevant_ids` and an evaluation run is recorded.
+
 1. Giới thiệu dự án
 
 AI Recommendation là hệ thống hỗ trợ gợi ý món ăn cho khách hàng trong phần mềm quản lý nhà hàng ResMan.
