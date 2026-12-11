@@ -9,7 +9,7 @@
         "start": "nest start",
         "start:dev": "nest start --watch",
         "start:debug": "nest start --debug --watch",
-        "start:prod": "node dist/main.js",
+        "start:prod": "node dist/src/main.js",
         "db:seed": "npm run build && node --env-file=.env dist/src/seed.js",
         "prisma:format": "prisma format --config ./prisma.config.ts",
         "prisma:validate": "prisma validate --config ./prisma.config.ts",
