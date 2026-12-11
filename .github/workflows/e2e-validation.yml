@@ -75,7 +75,7 @@ jobs:
           {
             echo "E2E_PASSWORD=$E2E_PASSWORD"
             echo "INITIAL_ADMIN_PASSWORD=$E2E_PASSWORD"
-            echo "E2E_PASSWORD=$E2E_PASSWORD"
+            echo "JWT_SECRET=$JWT_SECRET"
           } >> "$GITHUB_ENV"
           cat > backend/.env <<EOF
           DATABASE_URL="$DATABASE_URL"
