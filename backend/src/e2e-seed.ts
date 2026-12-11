@@ -3,6 +3,7 @@ import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./generated/prisma/client.js";
 import * as bcrypt from "bcrypt";
+import { writeFile } from "node:fs/promises";
 
 const databaseUrl = process.env.DATABASE_URL;
 const password = process.env.E2E_PASSWORD;
@@ -53,6 +54,17 @@ async function main() {
 
   const menuItem = await prisma.menuItem.findUnique({ where: { code: "MENU-019" } });
   if (!menuItem) throw new Error("Seeded menu item MENU-019 was not found");
+
+  const fixtureFile = process.env.E2E_FIXTURE_FILE;
+  if (fixtureFile) {
+    await writeFile(fixtureFile, JSON.stringify({
+      customerUsername: "e2e_customer",
+      orderStaffUsername: "e2e_order_staff",
+      kitchenUsername: "e2e_kitchen_staff",
+      menuItemId: menuItem.id.toString(),
+      tableCode,
+    }, null, 2), "utf-8");
+  }
 
   console.log(JSON.stringify({
     customerUsername: "e2e_customer",
