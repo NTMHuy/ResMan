@@ -5,6 +5,7 @@ on:
     branches:
       - member/minhhuy
       - member/quocthang
+      - fix/10-10-submission
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-validation.yml"
