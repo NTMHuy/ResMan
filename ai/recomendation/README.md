@@ -2,7 +2,7 @@ AI Recommendation – Hệ thống suy luận sở thích và gợi ý món ăn
 
 Project: ResMan AI Recommendation
 Version: 1.0.1
-Status: Business Direction Confirmed – Technical Design In Progress
+Status: Implemented — validation and evaluation hardening in progress
 
 1. Giới thiệu dự án
 
