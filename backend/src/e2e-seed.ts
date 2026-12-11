@@ -16,11 +16,11 @@ if (!databaseUrl || !password || !tableCode) {
 const pool = new Pool({ connectionString: databaseUrl });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
-async function upsertUser(username: string, roleCode: string) {
+async function upsertUser(username: string, roleCode: string, passwordValue: string) {
   const role = await prisma.role.findUnique({ where: { code: roleCode } });
   if (!role) throw new Error(`Missing role ${roleCode}; run the normal seed first`);
 
-  const passwordHash = await bcrypt.hash(password, 12);
+  const passwordHash = await bcrypt.hash(passwordValue, 12);
   return prisma.user.upsert({
     where: { username },
     update: { passwordHash, roleId: role.id, isActive: true },
@@ -29,9 +29,9 @@ async function upsertUser(username: string, roleCode: string) {
 }
 
 async function main() {
-  const customer = await upsertUser("e2e_customer", "CUSTOMER");
-  await upsertUser("e2e_order_staff", "ORDER_STAFF");
-  await upsertUser("e2e_kitchen_staff", "KITCHEN_STAFF");
+  const customer = await upsertUser("e2e_customer", "CUSTOMER", password);
+  await upsertUser("e2e_order_staff", "ORDER_STAFF", password);
+  await upsertUser("e2e_kitchen_staff", "KITCHEN_STAFF", password);
 
   const table = await prisma.diningTable.create({
     data: {
