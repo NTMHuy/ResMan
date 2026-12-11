@@ -12,8 +12,11 @@ const tableCode = process.env.E2E_TABLE_CODE;
 if (!databaseUrl || !password || !tableCode) {
   throw new Error("E2E_PASSWORD, E2E_TABLE_CODE and DATABASE_URL are required");
 }
+const requiredDatabaseUrl = databaseUrl;
+const requiredPassword = password;
+const requiredTableCode = tableCode;
 
-const pool = new Pool({ connectionString: databaseUrl });
+const pool = new Pool({ connectionString: requiredDatabaseUrl });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 async function upsertUser(username: string, roleCode: string, passwordValue: string) {
@@ -29,13 +32,13 @@ async function upsertUser(username: string, roleCode: string, passwordValue: str
 }
 
 async function main() {
-  const customer = await upsertUser("e2e_customer", "CUSTOMER", password);
-  await upsertUser("e2e_order_staff", "ORDER_STAFF", password);
-  await upsertUser("e2e_kitchen_staff", "KITCHEN_STAFF", password);
+  const customer = await upsertUser("e2e_customer", "CUSTOMER", requiredPassword);
+  await upsertUser("e2e_order_staff", "ORDER_STAFF", requiredPassword);
+  await upsertUser("e2e_kitchen_staff", "KITCHEN_STAFF", requiredPassword);
 
   const table = await prisma.diningTable.create({
     data: {
-      code: tableCode,
+      code: requiredTableCode,
       name: "E2E Test Table",
       capacity: 4,
       status: "AVAILABLE",
@@ -62,7 +65,7 @@ async function main() {
       orderStaffUsername: "e2e_order_staff",
       kitchenUsername: "e2e_kitchen_staff",
       menuItemId: menuItem.id.toString(),
-      tableCode,
+      tableCode: requiredTableCode,
     }, null, 2), "utf-8");
   }
 
@@ -71,7 +74,7 @@ async function main() {
     orderStaffUsername: "e2e_order_staff",
     kitchenUsername: "e2e_kitchen_staff",
     menuItemId: menuItem.id.toString(),
-    tableCode,
+    tableCode: requiredTableCode,
   }));
 }
 
