@@ -49,7 +49,7 @@ async function main() {
     data: {
       diningTableId: table.id,
       userId: customer.id,
-      deviceCode: `${tableCode}-DEVICE`,
+      deviceCode: `${requiredTableCode}-DEVICE`,
       deviceName: "E2E Test Tablet",
       isActive: true,
     },
