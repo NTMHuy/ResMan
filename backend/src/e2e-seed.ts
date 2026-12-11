@@ -55,8 +55,11 @@ async function main() {
     },
   });
 
-  const menuItem = await prisma.menuItem.findUnique({ where: { code: "MENU-019" } });
-  if (!menuItem) throw new Error("Seeded menu item MENU-019 was not found");
+  const menuItem = await prisma.menuItem.findFirst({
+    where: { isActive: true, availabilityStatus: "AVAILABLE", price: { not: null }, pricingType: "FIXED" },
+    orderBy: { id: "asc" },
+  });
+  if (!menuItem) throw new Error("No orderable fixed-price menu item was found after seed");
 
   const fixtureFile = process.env.E2E_FIXTURE_FILE;
   if (fixtureFile) {
