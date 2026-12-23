@@ -88,6 +88,7 @@ EXPO_PUBLIC_USE_MOCK_DATA=false
 4. Đăng nhập tài khoản tablet, chọn món, nhấn **Gửi đơn xuống bếp**.
 5. Đăng nhập tài khoản bếp: **Tiếp nhận → Bắt đầu nấu → Hoàn thành**.
 6. Khách nhấn **Yêu cầu thanh toán**; nhân viên order mở bàn và **Xác nhận đã nhận tiền**.
+7. Đăng nhập tài khoản kho: Nhập kho, kiểm hàng.
 
 ## API chính (tiền tố `/api/v1`)
 
